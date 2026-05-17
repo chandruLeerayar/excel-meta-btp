@@ -1,0 +1,11 @@
+{
+  "Name": "S4HANA_API_CC",
+  "Type": "HTTP",
+  "URL": "https://example-s4-api.company.com",
+  "Authentication": "OAuth2ClientCredentials",
+  "tokenServiceURL": "https://auth.example.com/oauth/token",
+  "clientId": "<client-id>",
+  "clientSecret": "<secret>",
+  "ProxyType": "Internet",
+  "Timeout": "60000"
+}

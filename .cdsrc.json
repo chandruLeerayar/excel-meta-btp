@@ -1,0 +1,34 @@
+{
+  "requires": {
+    "db": {
+      "kind": "hana"
+    },
+    "uaa": {
+      "kind": "xsuaa"
+    },
+    "destinations": {
+      "kind": "destinations"
+    }
+  },
+  "profiles": {
+    "local": {
+      "requires": {
+        "db": { "kind": "sqlite", "credentials": { "database": "db.sqlite" } }
+      }
+    },
+    "hybrid": {
+      "requires": {
+        "db": { "kind": "hana" },
+        "uaa": { "kind": "xsuaa" },
+        "destinations": { "kind": "destinations" }
+      }
+    },
+    "production": {
+      "requires": {
+        "db": { "kind": "hana" },
+        "uaa": { "kind": "xsuaa" },
+        "destinations": { "kind": "destinations" }
+      }
+    }
+  }
+}
