@@ -1,0 +1,24 @@
+{
+  "xsappname": "excel-meta-btp",
+  "tenant-mode": "dedicated",
+  "scopes": [
+    { "name": "$XSAPPNAME.Admin", "description": "Admin operations for uploads and metadata" },
+    { "name": "$XSAPPNAME.Viewer", "description": "Read-only access for previews and logs" }
+  ],
+  "attributes": [],
+  "role-templates": [
+    {
+      "name": "Admin",
+      "description": "Upload, preview, metadata manage, logs view",
+      "scope-references": ["$XSAPPNAME.Admin", "$XSAPPNAME.Viewer"]
+    },
+    {
+      "name": "Viewer",
+      "description": "Read-only preview and log access",
+      "scope-references": ["$XSAPPNAME.Viewer"]
+    }
+  ],
+  "oauth2-configuration": {
+    "redirect-uris": ["https://*.cfapps.*.hana.ondemand.com/**"]
+  }
+}

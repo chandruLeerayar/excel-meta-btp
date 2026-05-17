@@ -1,0 +1,78 @@
+_schema-version: 3.3.0
+ID: excel-meta-btp
+version: 1.0.0
+description: Enterprise metadata-driven Excel onboarding ETL on SAP BTP
+parameters:
+  enable-parallel-deployments: true
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production
+modules:
+  - name: excel-meta-srv
+    type: nodejs
+    path: gen/srv
+    parameters:
+      memory: 512M
+      disk-quota: 1G
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: excel-meta-hdi
+      - name: excel-meta-uaa
+      - name: excel-meta-destination
+  - name: excel-meta-router
+    type: approuter.nodejs
+    path: app/router
+    parameters:
+      memory: 256M
+      disk-quota: 256M
+      keep-existing-routes: true
+    requires:
+      - name: srv-api
+        group: destinations
+        properties:
+          name: srv-api
+          url: ~{srv-url}
+          forwardAuthToken: true
+      - name: excel-meta-uaa
+      - name: excel-meta-destination
+resources:
+  - name: excel-meta-hdi
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared
+  - name: excel-meta-uaa
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: xs-security.json
+  - name: excel-meta-destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
+      config:
+        init_data:
+          instance:
+            existing_destinations_policy: update
+            destinations:
+              - Name: S4HANA_API_CC
+                Type: HTTP
+                URL: https://example-s4-api.company.com
+                Authentication: OAuth2ClientCredentials
+                tokenServiceURL: https://auth.example.com/oauth/token
+                clientId: REPLACE_ME
+                clientSecret: REPLACE_ME
+                ProxyType: Internet
+              - Name: S4HANA_API_PP
+                Type: HTTP
+                URL: https://example-s4-api.company.com
+                Authentication: PrincipalPropagation
+                ProxyType: OnPremise
